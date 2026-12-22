@@ -1,0 +1,35 @@
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("merchant") // merchant หรือ admin
+  createdAt DateTime @default(now())
+  reservations Reservation[]
+}
+
+model MarketStall {
+  id          Int      @id @default(autoincrement())
+  stallNumber String   @unique
+  location    String   // เช่น "Zone A - 01"
+  isReserved  Boolean  @default(false)
+  reservation Reservation?
+}
+
+model Reservation {
+  id      Int         @id @default(autoincrement())
+  userId  Int
+  stallId Int @unique   
+
+  user    User        @relation(fields: [userId], references: [id])
+  stall   MarketStall @relation(fields: [stallId], references: [id])
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
